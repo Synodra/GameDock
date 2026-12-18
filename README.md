@@ -18,7 +18,9 @@ A playable 9x9 Sudoku game built with Vue 3 and Tailwind CSS.
 - [Vue 3](https://vuejs.org/) (Composition API, `<script setup>`)
 - [Vite](https://vite.dev/)
 - [Tailwind CSS v4](https://tailwindcss.com/)
-- JavaScript, no other dependencies
+- [Preline UI](https://preline.co/) — design tokens & component styling (CSS-only)
+- [Inter](https://rsms.me/inter/) variable font, self-hosted via `@fontsource-variable/inter`
+- JavaScript, no backend
 
 ## Project structure
 
