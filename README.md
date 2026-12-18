@@ -41,6 +41,16 @@ npm install
 npm run dev
 ```
 
+## Running in Docker
+
+Build and run the production image (nginx serving the built app) on port 8080:
+
+```sh
+docker compose up --build
+```
+
+Then open http://localhost:8080.
+
 ## Plan
 
 See [`plan/sudoku-game.md`](plan/sudoku-game.md) for the full implementation plan.
