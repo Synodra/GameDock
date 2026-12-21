@@ -188,6 +188,43 @@ onUnmounted(() => {
         />
       </div>
 
+      <!-- Number pad (tap-to-fill, for use without a keyboard) -->
+      <div class="mt-5 grid grid-cols-5 gap-1.5 sm:grid-cols-10" role="group" aria-label="Number pad">
+        <button
+          v-for="n in 9"
+          :key="n"
+          type="button"
+          class="flex h-11 select-none items-center justify-center rounded-lg border border-slate-200 bg-white text-base font-semibold tabular-nums text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-40"
+          :disabled="selected === null"
+          @click="inputDigit(n)"
+        >
+          {{ n }}
+        </button>
+        <button
+          type="button"
+          class="flex h-11 select-none items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-40"
+          :disabled="selected === null"
+          aria-label="Erase cell"
+          @click="clearCell"
+        >
+          <svg
+            class="size-5"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+            <line x1="18" y1="9" x2="12" y2="15" />
+            <line x1="12" y1="9" x2="18" y2="15" />
+          </svg>
+        </button>
+      </div>
+
       <!-- Actions -->
       <div class="mt-5 flex flex-wrap items-center gap-2">
         <button
@@ -296,7 +333,8 @@ onUnmounted(() => {
       <p
         class="mt-5 border-t border-slate-100 pt-4 text-center text-xs leading-relaxed text-muted-foreground"
       >
-        Click a cell, then type <kbd class="kbd">1</kbd>–<kbd class="kbd">9</kbd>.
+        Click or tap a cell, then type <kbd class="kbd">1</kbd>–<kbd class="kbd">9</kbd> or tap the
+        number buttons.
         <kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> <kbd class="kbd">←</kbd>
         <kbd class="kbd">→</kbd> move the selection, <kbd class="kbd">⌫</kbd> erases. Notes mode
         adds pencil marks; placing a digit clears matching notes nearby.
