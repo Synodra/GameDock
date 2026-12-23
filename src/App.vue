@@ -65,72 +65,72 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="relative flex min-h-screen flex-col items-center gap-6 px-4 py-8 sm:gap-8 sm:py-12">
-    <!-- Ambient background wash -->
-    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div
-        class="absolute -top-40 left-1/2 h-[28rem] w-[44rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-200/60 via-violet-200/50 to-sky-200/60 blur-3xl"
-      ></div>
-    </div>
-
-    <!-- Header -->
-    <header class="flex flex-col items-center gap-4 text-center">
-      <div
-        class="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30"
-      >
-        <svg
-          class="size-6 text-white"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <rect x="3" y="3" width="18" height="18" rx="2" />
-          <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
-        </svg>
-      </div>
-      <div>
-        <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Sudoku</h1>
-        <p class="mt-1.5 text-sm text-muted-foreground">
-          The classic 9×9 number puzzle, elegantly solved.
-        </p>
+  <div class="min-h-screen bg-canvas font-sans text-ink antialiased">
+    <!-- Global nav: ultra-thin black bar pinned to the top of every page -->
+    <header class="sticky top-0 z-40 hidden bg-surface-black sm:block">
+      <div class="mx-auto flex h-11 w-full max-w-[1440px] items-center px-4 sm:px-6">
+        <span class="flex items-center gap-2 text-white" aria-label="Sudoku">
+          <svg
+            class="size-[18px]"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+          </svg>
+          <span class="text-xs font-semibold tracking-[-0.01em]">Sudoku</span>
+        </span>
       </div>
     </header>
 
-    <!-- Game card -->
-    <main
-      class="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/5 sm:p-6"
+    <!-- Sub-nav: frosted parchment strip with the persistent primary CTA -->
+    <div
+      class="sticky top-0 z-30 border-b border-black/[0.06] bg-parchment/80 backdrop-blur-xl backdrop-saturate-150 sm:top-11"
     >
-      <!-- Difficulty + stats -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex items-center rounded-xl bg-slate-100/80 p-1" role="group" aria-label="Difficulty">
-          <button
-            v-for="(info, key) in DIFFICULTIES"
-            :key="key"
-            type="button"
-            class="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
-            :class="
-              difficulty === key
-                ? 'bg-white font-semibold text-slate-900 shadow-sm'
-                : 'text-muted-foreground hover:text-slate-700'
-            "
-            :aria-pressed="difficulty === key"
-            @click="difficulty = key"
-          >
-            {{ info.label }}
-          </button>
-        </div>
+      <div
+        class="mx-auto flex h-[52px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-6"
+      >
+        <span class="text-[21px] font-semibold leading-none tracking-[-0.01em] text-ink"
+          >Sudoku</span
+        >
+        <button
+          type="button"
+          class="rounded-full bg-primary px-4 py-1.5 text-sm font-normal text-white transition-[background-color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+          @click="newGame"
+        >
+          New Puzzle
+        </button>
+      </div>
+    </div>
 
-        <div class="flex items-center gap-2">
-          <div
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-sm"
-          >
+    <!-- Hero tile: the product on a white wall — headline, tagline, board, pad -->
+    <section class="bg-canvas">
+      <div
+        class="mx-auto w-full max-w-[980px] px-4 pb-10 pt-4 text-center sm:px-6 sm:pb-20 sm:pt-20"
+      >
+        <h1
+          class="hidden text-[34px] font-semibold leading-[1.07] tracking-display text-ink sm:block sm:text-[40px] lg:text-[56px]"
+        >
+          Sudoku
+        </h1>
+        <p
+          class="mx-auto mt-3 hidden max-w-2xl text-lg font-normal leading-snug text-ink-muted-48 sm:mt-4 sm:block sm:text-[24px] lg:text-[28px]"
+        >
+          The classic 9×9 number puzzle, elegantly solved.
+        </p>
+
+        <!-- Status + quick toggles: kept above the grid so they stay on
+             screen while playing. Parchment fills read against the white hero. -->
+        <div class="mt-2 flex flex-wrap items-center justify-center gap-2 sm:mt-14">
+          <div class="inline-flex items-center gap-2 rounded-full bg-parchment px-4 py-2">
             <svg
-              class="size-3.5 shrink-0 text-slate-400"
+              class="size-3.5 shrink-0 text-ink-muted-48"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="none"
@@ -143,14 +143,12 @@ onUnmounted(() => {
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
-            <span class="text-xs font-medium text-muted-foreground">Time</span>
-            <span class="text-sm font-semibold tabular-nums text-slate-900">{{ formatTime(elapsed) }}</span>
+            <span class="text-xs text-ink-muted-48">Time</span>
+            <span class="text-sm font-semibold tabular-nums text-ink">{{ formatTime(elapsed) }}</span>
           </div>
-          <div
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-sm"
-          >
+          <div class="inline-flex items-center gap-2 rounded-full bg-parchment px-4 py-2">
             <svg
-              class="size-3.5 shrink-0 text-slate-400"
+              class="size-3.5 shrink-0 text-ink-muted-48"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="none"
@@ -167,150 +165,76 @@ onUnmounted(() => {
               <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
               <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
             </svg>
-            <span class="text-xs font-medium text-muted-foreground">Best</span>
-            <span class="text-sm font-semibold tabular-nums text-slate-900">
+            <span class="text-xs text-ink-muted-48">Best</span>
+            <span class="text-sm font-semibold tabular-nums text-ink">
               {{ bestTime === undefined ? '—' : formatTime(bestTime) }}
             </span>
           </div>
-        </div>
-      </div>
-
-      <!-- Board -->
-      <div class="mt-5">
-        <SudokuGrid
-          :board="board"
-          :givens="givens"
-          :notes="notes"
-          :selected="selected"
-          :conflicts="conflicts"
-          :conflict-highlight="conflictHighlight"
-          @select="selectCell"
-        />
-      </div>
-
-      <!-- Number pad (tap-to-fill, for use without a keyboard) -->
-      <div class="mt-5 grid grid-cols-5 gap-1.5 sm:grid-cols-10" role="group" aria-label="Number pad">
-        <button
-          v-for="n in 9"
-          :key="n"
-          type="button"
-          class="flex h-11 select-none items-center justify-center rounded-lg border border-slate-200 bg-white text-base font-semibold tabular-nums text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-40"
-          :disabled="selected === null"
-          @click="inputDigit(n)"
-        >
-          {{ n }}
-        </button>
-        <button
-          type="button"
-          class="flex h-11 select-none items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-40"
-          :disabled="selected === null"
-          aria-label="Erase cell"
-          @click="clearCell"
-        >
-          <svg
-            class="size-5"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
-            <line x1="18" y1="9" x2="12" y2="15" />
-            <line x1="12" y1="9" x2="18" y2="15" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Actions -->
-      <div class="mt-5 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          class="inline-flex items-center gap-x-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
-          :class="
-            notesMode
-              ? 'border-transparent bg-primary-100 text-primary-800 hover:bg-primary-200'
-              : 'border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900'
-          "
-          :aria-pressed="notesMode"
-          @click="toggleNotesMode"
-        >
-          <svg
-            class="size-4"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-          </svg>
-          Notes
-        </button>
-        <button
-          type="button"
-          class="inline-flex items-center gap-x-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
-          :class="
-            conflictHighlight
-              ? 'border-transparent bg-rose-50 text-rose-700 hover:bg-rose-100'
-              : 'border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50 hover:text-slate-900'
-          "
-          :aria-pressed="conflictHighlight"
-          @click="toggleConflictHighlight"
-        >
-          <svg
-            class="size-4"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-            <line x1="12" y1="9" x2="12" y2="13" />
-            <line x1="12" y1="17" x2="12.01" y2="17" />
-          </svg>
-          Conflicts
-        </button>
-
-        <div class="ms-auto flex items-center gap-2">
           <button
             type="button"
-            class="inline-flex items-center gap-x-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
+            class="rounded-full border-2 bg-parchment px-4 py-2 text-sm font-normal text-ink transition-[border-color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+            :class="notesMode ? 'border-primary-focus' : 'border-transparent'"
+            :aria-pressed="notesMode"
+            @click="toggleNotesMode"
+          >
+            Notes
+          </button>
+          <button
+            type="button"
+            class="rounded-full border-2 bg-parchment px-4 py-2 text-sm font-normal text-ink transition-[border-color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+            :class="conflictHighlight ? 'border-primary-focus' : 'border-transparent'"
+            :aria-pressed="conflictHighlight"
+            @click="toggleConflictHighlight"
+          >
+            Conflicts
+          </button>
+          <button
+            type="button"
+            class="rounded-full border-2 border-transparent bg-parchment px-4 py-2 text-sm font-normal text-ink transition-[transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
             @click="reset"
           >
-            <svg
-              class="size-4"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="1 4 1 10 7 10" />
-              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-            </svg>
             Reset
+          </button>
+        </div>
+
+        <!-- The board rests on the surface and carries the system's one shadow -->
+        <div class="mt-4 sm:mt-8">
+          <SudokuGrid
+            :board="board"
+            :givens="givens"
+            :notes="notes"
+            :selected="selected"
+            :conflicts="conflicts"
+            :conflict-highlight="conflictHighlight"
+            @select="selectCell"
+          />
+        </div>
+
+        <!-- Number pad (tap-to-fill, for use without a keyboard) -->
+        <div
+          class="mx-auto mt-4 grid w-full max-w-[540px] grid-cols-5 gap-2 sm:mt-8 sm:grid-cols-10"
+          role="group"
+          aria-label="Number pad"
+        >
+          <button
+            v-for="n in 9"
+            :key="n"
+            type="button"
+            class="flex h-12 select-none items-center justify-center rounded-sm border border-hairline bg-canvas text-base font-semibold tabular-nums text-ink transition-[background-color,transform] duration-150 hover:bg-parchment active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:pointer-events-none disabled:opacity-40"
+            :disabled="selected === null"
+            @click="inputDigit(n)"
+          >
+            {{ n }}
           </button>
           <button
             type="button"
-            class="inline-flex items-center gap-x-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/30 transition-colors hover:bg-primary-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
-            @click="newGame"
+            class="flex h-12 select-none items-center justify-center rounded-sm border border-hairline bg-canvas text-ink-muted-48 transition-[background-color,transform] duration-150 hover:bg-parchment hover:text-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:pointer-events-none disabled:opacity-40"
+            :disabled="selected === null"
+            aria-label="Erase cell"
+            @click="clearCell"
           >
             <svg
-              class="size-4"
+              class="size-5"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="none"
@@ -320,28 +244,56 @@ onUnmounted(() => {
               stroke-linejoin="round"
               aria-hidden="true"
             >
-              <path
-                d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.582a.5.5 0 0 1 0 .962L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
-              />
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+              <line x1="18" y1="9" x2="12" y2="15" />
+              <line x1="12" y1="9" x2="18" y2="15" />
             </svg>
-            New Puzzle
           </button>
         </div>
       </div>
+    </section>
 
-      <!-- Keyboard hints -->
-      <p
-        class="mt-5 border-t border-slate-100 pt-4 text-center text-xs leading-relaxed text-muted-foreground"
-      >
-        Click or tap a cell, then type <kbd class="kbd">1</kbd>–<kbd class="kbd">9</kbd> or tap the
-        number buttons.
-        <kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd> <kbd class="kbd">←</kbd>
-        <kbd class="kbd">→</kbd> move the selection, <kbd class="kbd">⌫</kbd> erases. Notes mode
-        adds pencil marks; placing a digit clears matching notes nearby.
-      </p>
-    </main>
+    <!-- Controls tile: parchment canvas, configurator-style chips, no chrome -->
+    <section class="bg-parchment" aria-label="Game controls">
+      <div class="mx-auto w-full max-w-[980px] px-4 pb-16 pt-10 sm:px-6 sm:py-20">
+        <div class="mx-auto w-full max-w-xl">
+          <!-- Difficulty -->
+          <div>
+            <p class="text-sm font-semibold text-ink">Difficulty</p>
+            <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Difficulty">
+              <button
+                v-for="(info, key) in DIFFICULTIES"
+                :key="key"
+                type="button"
+                class="rounded-full border-2 bg-canvas px-4 py-2 text-sm font-normal text-ink transition-[border-color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                :class="difficulty === key ? 'border-primary-focus' : 'border-transparent'"
+                :aria-pressed="difficulty === key"
+                @click="difficulty = key"
+              >
+                {{ info.label }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <p class="text-xs text-slate-400">Crafted with Vue 3 &amp; Preline UI</p>
+    <!-- Footer: how-to-play prose + fine print -->
+    <footer class="border-t border-hairline bg-canvas">
+      <div class="mx-auto w-full max-w-[980px] px-4 py-12 sm:px-6 sm:py-16">
+        <h2 class="text-sm font-semibold text-ink">How to play</h2>
+        <p class="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-muted-80 sm:text-[17px]">
+          Click or tap a cell, then type <kbd class="kbd">1</kbd>–<kbd class="kbd">9</kbd> or use
+          the number buttons. <kbd class="kbd">↑</kbd> <kbd class="kbd">↓</kbd>
+          <kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd> move the selection,
+          <kbd class="kbd">⌫</kbd> erases. Notes mode adds pencil marks; placing a digit clears
+          matching notes nearby.
+        </p>
+        <p class="mt-8 text-xs text-ink-muted-48">
+          Crafted with Vue 3 · Best times are stored on this device
+        </p>
+      </div>
+    </footer>
 
     <!-- Win overlay -->
     <Transition
@@ -354,7 +306,7 @@ onUnmounted(() => {
     >
       <div
         v-if="won"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-md"
         role="dialog"
         aria-modal="true"
         aria-labelledby="win-title"
@@ -367,12 +319,12 @@ onUnmounted(() => {
           leave-from-class="scale-100 opacity-100"
           leave-to-class="scale-95 opacity-0"
         >
-          <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-2xl">
+          <div class="w-full max-w-sm rounded-lg bg-canvas p-8 text-center">
             <div
-              class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30"
+              class="mx-auto flex size-14 items-center justify-center rounded-full bg-parchment"
             >
               <svg
-                class="size-7 text-white"
+                class="size-7 text-primary"
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
                 fill="none"
@@ -390,31 +342,34 @@ onUnmounted(() => {
                 <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
               </svg>
             </div>
-            <h2 id="win-title" class="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+            <h2
+              id="win-title"
+              class="mt-5 text-[28px] font-semibold leading-tight tracking-display text-ink"
+            >
               Puzzle solved!
             </h2>
-            <p class="mt-1 text-sm text-muted-foreground">
+            <p class="mt-1 text-sm text-ink-muted-48">
               {{ DIFFICULTIES[difficulty].label }} difficulty
             </p>
-            <div class="mt-5 rounded-xl border border-slate-100 bg-slate-50 px-4 py-4">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Solve time</p>
-              <p class="mt-1 text-3xl font-bold tabular-nums tracking-tight text-slate-900">
+            <div class="mt-6 rounded-md bg-parchment px-4 py-5">
+              <p class="text-xs font-semibold text-ink-muted-48">Solve time</p>
+              <p class="mt-1 text-4xl font-semibold tabular-nums tracking-display text-ink">
                 {{ formatTime(elapsed) }}
               </p>
-              <p v-if="newBest" class="mt-2.5">
+              <p v-if="newBest" class="mt-3">
                 <span
-                  class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                  class="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary"
                 >
                   New best time!
                 </span>
               </p>
-              <p v-else class="mt-2.5 text-xs text-muted-foreground">
-                Best: <span class="font-semibold text-slate-700">{{ formatTime(bestTime) }}</span>
+              <p v-else class="mt-3 text-xs text-ink-muted-48">
+                Best: <span class="font-semibold text-ink-muted-80">{{ formatTime(bestTime) }}</span>
               </p>
             </div>
             <button
               type="button"
-              class="mt-6 w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/30 transition-colors hover:bg-primary-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
+              class="mt-6 w-full rounded-full bg-primary px-4 py-3 text-[15px] font-normal text-white transition-[background-color,transform] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
               @click="newGame"
             >
               New Puzzle

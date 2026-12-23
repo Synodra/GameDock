@@ -29,7 +29,7 @@ function isSameNumber(index) {
 
 <template>
   <div
-    class="mx-auto grid w-full max-w-[540px] touch-manipulation select-none grid-cols-9 overflow-hidden rounded-xl border-2 border-slate-300 bg-white shadow-md shadow-slate-900/5"
+    class="mx-auto grid w-full max-w-[540px] touch-manipulation select-none grid-cols-9 overflow-hidden rounded-md border border-hairline bg-canvas shadow-product"
     role="grid"
     aria-label="Sudoku board"
   >
