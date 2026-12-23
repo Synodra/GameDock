@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-ssr
+.agent
 .git
 .gitignore
 .vscode
@@ -9,7 +10,7 @@ dist-ssr
 *.log
 plan
 SANDBOX.md
-AGENT.md
+AGENTS.md
 README.md
 Makefile
 Dockerfile
