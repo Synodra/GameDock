@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "preline/variants.css";
-@import "preline/theme.css";
 
 /* Typography: real SF Pro on Apple platforms (-apple-system resolves to it),
    Inter Variable as the cross-platform substitute everywhere else
@@ -44,50 +42,12 @@
   --tracking-display: -0.02em;
 }
 
-/* Map the same Apple values onto Preline's design tokens
-   (bg-primary, text-muted-foreground, ...) so they stay consistent. */
-:root {
-  --background-1: var(--color-canvas);
-  --background-2: var(--color-parchment);
-  --foreground: var(--color-ink);
-
-  --border: var(--color-hairline);
-
-  --muted: var(--color-parchment);
-  --muted-foreground: var(--color-ink-muted-48);
-  --muted-foreground-1: var(--color-ink-muted-48);
-  --muted-foreground-2: var(--color-ink-muted-80);
-  --muted-hover: var(--color-parchment);
-  --muted-focus: var(--color-parchment);
-  --muted-active: var(--color-parchment);
-
-  --primary-50: color-mix(in srgb, var(--color-primary) 6%, white);
-  --primary-100: color-mix(in srgb, var(--color-primary) 12%, white);
-  --primary-200: color-mix(in srgb, var(--color-primary) 22%, white);
-  --primary-300: color-mix(in srgb, var(--color-primary) 38%, white);
-  --primary-400: color-mix(in srgb, var(--color-primary) 58%, white);
-  --primary-500: var(--color-primary);
-  --primary-600: color-mix(in srgb, var(--color-primary) 88%, black);
-  --primary-700: color-mix(in srgb, var(--color-primary) 76%, black);
-  --primary-800: color-mix(in srgb, var(--color-primary) 64%, black);
-  --primary-900: color-mix(in srgb, var(--color-primary) 52%, black);
-  --primary-950: color-mix(in srgb, var(--color-primary) 40%, black);
-  --primary: var(--color-primary);
-  --primary-line: transparent;
-  --primary-foreground: white;
-  /* Press feedback is transform: scale(0.95), never a hex change. */
-  --primary-hover: var(--color-primary);
-  --primary-focus: var(--color-primary-focus);
-  --primary-active: var(--color-primary);
-  --primary-checked: var(--color-primary);
-}
-
 html {
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background-color: var(--background-1);
+  background-color: var(--color-canvas);
   /* Inter's taller x-height needs slightly less leading than SF Pro's 1.47. */
   line-height: 1.44;
 }

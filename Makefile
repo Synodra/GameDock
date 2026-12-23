@@ -1,4 +1,4 @@
-.PHONY: help install dev build preview lint clean
+.PHONY: help install dev build preview lint typecheck smoke check clean
 
 # Default target: show available commands
 help: ## Show this help
@@ -18,6 +18,14 @@ preview: ## Preview the production build locally
 
 lint: ## Lint the codebase
 	npm run lint
+
+typecheck: ## Type-check TS sources with vue-tsc
+	npm run typecheck
+
+smoke: ## Run the Yahtzee game-logic smoke test
+	npm run smoke
+
+check: lint typecheck smoke build ## Full check pass (lint, typecheck, smoke, build)
 
 clean: ## Remove build output and dependencies
 	rm -rf dist dist-ssr node_modules
