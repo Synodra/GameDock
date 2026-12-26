@@ -7,7 +7,7 @@ folder into `src/games/`, register it, and it shows up on the hub.
 
 ### Sudoku
 
-A playable 9x9 Sudoku built with Vue 3 and Tailwind CSS.
+A playable 9x9 Sudoku built with Vite and Tailwind CSS.
 
 - **Puzzle generation** with a single unique solution and Easy / Medium / Hard difficulty levels
 - **Gameplay** — click any empty cell and type `1–9`; `Backspace` / `Delete` to erase; arrow keys to move around. Original clue cells are locked.
@@ -32,31 +32,30 @@ one device — roll the dice in real life, the app keeps the score.
 
 ## Tech stack
 
-- [Vue 3](https://vuejs.org/) (Composition API, `<script setup>`) with [vue-router](https://router.vuejs.org/) — the hub and each game lazy-load
-- [Vite](https://vite.dev/)
+- [Vite](https://vite.dev/) — dev server, production build, and lazy per-game code splitting
 - [Tailwind CSS v4](https://tailwindcss.com/) — design tokens in `src/style.css`, derived from the GameDock design system
-- [TypeScript](https://www.typescriptlang.org/) for the Yahtzee game module and tooling scripts
-- JavaScript for the Sudoku game module (no backend)
+- [TypeScript](https://www.typescriptlang.org/) everywhere — no framework, no backend
 
 ## Project structure
 
 ```
 src/
-  main.js                 # app entry: mounts App with the router
-  router.js               # routes: hub + one lazy route per registered game
-  App.vue                 # shell: global nav + <router-view>
+  main.ts                 # entry: mounts the nav + router view container
+  router.ts               # tiny history router: hub + one lazy route per game
+  style.css               # Tailwind v4 tokens and base styles
   components/
-    GameDockNav.vue       # global nav bar
+    nav.ts                # global nav bar
   games/
-    registry.ts           # game manifest: name, tagline, icon, route
-    Home.vue              # hub: hero + game cards from the registry
-    sudoku/               # JavaScript game module
-      lib/sudoku.js       # puzzle generation & solving engine (pure functions)
-      composables/useGame.js
-      components/         # SudokuGrid, Cell, …
-    yahtzee/              # TypeScript game module
+    registry.ts           # game manifest: name, tagline, icon, route, loader
+    home.ts               # hub: hero + game cards from the registry
+    sudoku/
+      lib/sudoku.ts       # puzzle generation & solving engine (pure functions)
+      game.ts             # game state machine
+      SudokuView.ts       # page: grid, controls, timer, win overlay
+    yahtzee/
+      YahtzeeView.ts      # page: setup, scorecard, modals
       game/               # pure game logic (types, scoring, state machine)
-      components/         # Scorecard, PlayerSetup, TurnBanner, modals
+      components/         # PlayerSetup, TurnBanner, Scorecard, modals, tooltip
 scripts/
   smoke-test.ts           # headless assertions against the Yahtzee game logic
 ```
@@ -74,8 +73,7 @@ npm run dev
 npm run dev        # Vite dev server
 npm run build      # production build into dist/
 npm run preview    # preview the production build locally
-npm run lint       # syntax-check the JS modules
-npm run typecheck  # vue-tsc type check (TS game module, router, scripts)
+npm run typecheck  # tsc --noEmit over all sources
 npm run smoke      # run the Yahtzee logic smoke test (headless, via tsx)
 ```
 

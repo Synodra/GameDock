@@ -40,6 +40,19 @@
   /* Inter runs slightly wider than SF Pro at display sizes;
      tighten to re-create the "Apple tight" cadence. */
   --tracking-display: -0.02em;
+
+  /* Enter fade for overlays, tooltips and modals — replaces the Vue
+     <Transition> fades (leave transitions are instant by design). */
+  --animate-enter-fade: enter-fade 200ms ease-out;
+
+  @keyframes enter-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 html {

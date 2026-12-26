@@ -1,41 +1,33 @@
-import type { Component } from 'vue';
-import SudokuIcon from './sudoku/SudokuIcon.vue';
-import YahtzeeIcon from './yahtzee/YahtzeeIcon.vue';
+import type { PageModule } from '../router';
+import { YAHTZEE_ICON } from './yahtzee/icons';
 
-/**
- * The game manifest. Adding a game = create `src/games/<name>/` and append an
- * entry here; the hub card and the route are picked up automatically.
- */
 export interface GameEntry {
-  /** Unique id, also used as the route name. */
   id: string;
-  /** Display name. */
   name: string;
-  /** One-line tagline shown on the hub card. */
   tagline: string;
-  /** Route path, e.g. '/sudoku'. */
   path: string;
-  /** Small pictogram shown on the hub card. */
-  icon: Component;
-  /** Lazy-loaded game view (code-split chunk). */
-  loader: () => Promise<{ default: Component }>;
+  /** Inline SVG glyph for the hub card (stroke/pips use currentColor, sized
+   *  via the embedded `size-6` class). */
+  icon: string;
+  /** Lazy page loader — Vite splits each game into its own chunk. */
+  loader: () => Promise<PageModule>;
 }
 
 export const GAMES: GameEntry[] = [
   {
     id: 'sudoku',
     name: 'Sudoku',
-    tagline: 'The classic 9×9 number puzzle, elegantly solved.',
+    tagline: 'Classic 9×9 logic puzzle.',
     path: '/sudoku',
-    icon: SudokuIcon,
-    loader: () => import('./sudoku/SudokuView.vue'),
+    icon: '<svg class="size-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
+    loader: () => import('./sudoku/SudokuView'),
   },
   {
     id: 'yahtzee',
     name: 'Yahtzee',
-    tagline: 'Pass & play dice scoring — we keep the score.',
+    tagline: 'The classic dice game.',
     path: '/yahtzee',
-    icon: YahtzeeIcon,
-    loader: () => import('./yahtzee/YahtzeeView.vue'),
+    icon: YAHTZEE_ICON,
+    loader: () => import('./yahtzee/YahtzeeView'),
   },
 ];

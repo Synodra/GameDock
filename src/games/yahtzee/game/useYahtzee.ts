@@ -1,144 +1,171 @@
-import { computed, ref } from 'vue'
 import type { CategoryId, GameMode, Phase, PlayerState, RoundState } from './types'
 import { CATEGORIES, newRound } from './types'
 import { legalValues, roundTotal } from './scoring'
 
-export function useYahtzee() {
-  const phase = ref<Phase>('setup')
-  const mode = ref<GameMode>('single')
-  const target = ref(300)
-  const players = ref<PlayerState[]>([])
-  const round = ref(0)
-  const turnInRound = ref(0)
+/**
+ * Yahtzee game state machine — plain state, no framework reactivity.
+ *
+ * State fields are mutated in place; derived values (`currentPlayer`,
+ * `canAdvance`, …) are methods that read the current state. Views re-render
+ * after calling an action.
+ */
+export interface YahtzeeGame {
+  // --- State ---
+  phase: Phase
+  mode: GameMode
+  target: number
+  players: PlayerState[]
+  round: number
+  turnInRound: number
   /** Total turns (category picks) completed in the current round. */
-  const turnsInRound = ref(0)
+  turnsInRound: number
   /** True once the current player has entered this turn's score. */
-  const turnScored = ref(false)
-  const winnerNames = ref<string[]>([])
+  turnScored: boolean
+  winnerNames: string[]
 
-  const currentPlayer = computed<PlayerState | null>(
-    () => players.value[turnInRound.value] ?? null,
-  )
-  const currentPlayerIndex = computed(() => turnInRound.value)
-  const currentRoundState = computed<RoundState | null>(() => {
-    const player = currentPlayer.value
-    return player ? (player.rounds[round.value] ?? null) : null
-  })
+  // --- Derived ---
+  currentPlayer(): PlayerState | null
+  currentPlayerIndex(): number
+  currentRoundState(): RoundState | null
   /** True once the round's last score is in: the banner button then ends the
    *  round, since turns otherwise switch automatically after each score. */
-  const canAdvance = computed(() => phase.value === 'playing' && turnScored.value)
+  canAdvance(): boolean
   /** True when the current turn is the last one of the round. */
-  const lastTurnOfRound = computed(
-    () => turnsInRound.value + 1 >= players.value.length * CATEGORIES.length,
-  )
+  lastTurnOfRound(): boolean
+  totals(): number[]
 
-  function totalOf(player: PlayerState): number {
-    return player.rounds.reduce((acc, r) => acc + roundTotal(r), 0) + 100 * player.yahtzeeBonusCount
-  }
+  // --- Actions ---
+  startGame(names: string[], gameMode: GameMode, targetScore: number): void
+  chooseCategory(id: CategoryId, value: number, bonusYahtzee?: boolean): void
+  nextPlayer(): void
+  totalOf(player: PlayerState): number
+  reset(): void
+}
 
-  const totals = computed(() => players.value.map(totalOf))
+export function useYahtzee(): YahtzeeGame {
+  const game: YahtzeeGame = {
+    phase: 'setup',
+    mode: 'single',
+    target: 300,
+    players: [],
+    round: 0,
+    turnInRound: 0,
+    turnsInRound: 0,
+    turnScored: false,
+    winnerNames: [],
 
-  function startGame(names: string[], gameMode: GameMode, targetScore: number): void {
-    mode.value = gameMode
-    target.value = targetScore
-    players.value = names.map((name) => ({ name, rounds: [newRound()], yahtzeeBonusCount: 0 }))
-    round.value = 0
-    turnInRound.value = 0
-    turnsInRound.value = 0
-    turnScored.value = false
-    phase.value = 'playing'
-  }
+    currentPlayer() {
+      return game.players[game.turnInRound] ?? null
+    },
+    currentPlayerIndex() {
+      return game.turnInRound
+    },
+    currentRoundState() {
+      const player = game.currentPlayer()
+      return player ? player.rounds[game.round] ?? null : null
+    },
+    canAdvance() {
+      return game.phase === 'playing' && game.turnScored
+    },
+    lastTurnOfRound() {
+      return game.turnsInRound + 1 >= game.players.length * CATEGORIES.length
+    },
+    totals() {
+      return game.players.map((p) => game.totalOf(p))
+    },
 
-  function chooseCategory(id: CategoryId, value: number, bonusYahtzee = false): void {
-    if (phase.value !== 'playing' || turnScored.value) return
-    const roundState = currentRoundState.value
-    if (!roundState || roundState.scores[id] !== null) return
-    if (!legalValues(id).includes(value)) return
-    roundState.scores[id] = value
-    const player = currentPlayer.value
-    if (player) {
-      // The dice are rolled outside the app, so bonus Yahtzees can't be
-      // detected: the first 50 in Yahtzee awards +100 automatically, any
-      // later one must be claimed via the score modal's toggle.
-      if (id === 'yahtzee' && value === 50 && player.yahtzeeBonusCount === 0) {
-        player.yahtzeeBonusCount += 1
+    startGame(names, gameMode, targetScore) {
+      game.mode = gameMode
+      game.target = targetScore
+      game.players = names.map((name) => ({
+        name,
+        rounds: [newRound()],
+        yahtzeeBonusCount: 0,
+      }))
+      game.round = 0
+      game.turnInRound = 0
+      game.turnsInRound = 0
+      game.turnScored = false
+      game.phase = 'playing'
+    },
+
+    chooseCategory(id, value, bonusYahtzee = false) {
+      if (game.phase !== 'playing' || game.turnScored) return
+      const roundState = game.currentRoundState()
+      if (!roundState || roundState.scores[id] !== null) return
+      if (!legalValues(id).includes(value)) return
+      roundState.scores[id] = value
+      const player = game.currentPlayer()
+      if (player) {
+        // The dice are rolled outside the app, so bonus Yahtzees can't be
+        // detected: the first 50 in Yahtzee awards +100 automatically, any
+        // later one must be claimed via the score modal's toggle.
+        if (id === 'yahtzee' && value === 50 && player.yahtzeeBonusCount === 0) {
+          player.yahtzeeBonusCount += 1
+        }
+        if (bonusYahtzee && player.yahtzeeBonusCount >= 1) {
+          player.yahtzeeBonusCount += 1
+        }
       }
-      if (bonusYahtzee && player.yahtzeeBonusCount >= 1) {
-        player.yahtzeeBonusCount += 1
+      game.turnScored = true
+      // Switch to the next player automatically. The last turn of the round is
+      // left pending so the banner button can finish the game or start a new round.
+      if (!game.lastTurnOfRound()) game.nextPlayer()
+    },
+
+    nextPlayer() {
+      if (!game.canAdvance()) return
+      game.turnsInRound += 1
+      const turnsPerRound = game.players.length * CATEGORIES.length
+
+      if (game.turnsInRound < turnsPerRound) {
+        game.turnInRound = (game.turnInRound + 1) % game.players.length
+        game.turnScored = false
+        return
       }
-    }
-    turnScored.value = true
-    // Switch to the next player automatically. The last turn of the round is
-    // left pending so the banner button can finish the game or start a new round.
-    if (!lastTurnOfRound.value) nextPlayer()
+
+      // Every player has filled all 13 categories: the round is complete.
+      if (game.mode === 'single') {
+        finishGame()
+        return
+      }
+      if (Math.max(...game.totals()) >= game.target) {
+        finishGame()
+        return
+      }
+      // Start a new round for every player.
+      for (const player of game.players) player.rounds.push(newRound())
+      game.round += 1
+      game.turnsInRound = 0
+      game.turnInRound = 0
+      game.turnScored = false
+    },
+
+    totalOf(player) {
+      return (
+        player.rounds.reduce((acc, r) => acc + roundTotal(r), 0) +
+        100 * player.yahtzeeBonusCount
+      )
+    },
+
+    reset() {
+      game.phase = 'setup'
+      game.players = []
+      game.round = 0
+      game.turnInRound = 0
+      game.turnsInRound = 0
+      game.turnScored = false
+      game.winnerNames = []
+    },
   }
 
-  function nextPlayer(): void {
-    if (!canAdvance.value) return
-    turnsInRound.value += 1
-    const turnsPerRound = players.value.length * CATEGORIES.length
-
-    if (turnsInRound.value < turnsPerRound) {
-      turnInRound.value = (turnInRound.value + 1) % players.value.length
-      turnScored.value = false
-      return
-    }
-
-    // Every player has filled all 13 categories: the round is complete.
-    if (mode.value === 'single') {
-      finishGame()
-      return
-    }
-    if (Math.max(...totals.value) >= target.value) {
-      finishGame()
-      return
-    }
-    // Start a new round for every player.
-    for (const player of players.value) player.rounds.push(newRound())
-    round.value += 1
-    turnsInRound.value = 0
-    turnInRound.value = 0
-    turnScored.value = false
-  }
-
+  /** Private: move to the finished phase and declare the winners. */
   function finishGame(): void {
-    phase.value = 'finished'
-    const best = Math.max(...totals.value)
-    winnerNames.value = players.value
-      .filter((_, i) => totals.value[i] === best)
-      .map((p) => p.name)
+    game.phase = 'finished'
+    const totals = game.totals()
+    const best = Math.max(...totals)
+    game.winnerNames = game.players.filter((_, i) => totals[i] === best).map((p) => p.name)
   }
 
-  function reset(): void {
-    phase.value = 'setup'
-    players.value = []
-    round.value = 0
-    turnInRound.value = 0
-    turnsInRound.value = 0
-    turnScored.value = false
-    winnerNames.value = []
-  }
-
-  return {
-    phase,
-    mode,
-    target,
-    players,
-    round,
-    turnInRound,
-    turnsInRound,
-    turnScored,
-    winnerNames,
-    currentPlayer,
-    currentPlayerIndex,
-    currentRoundState,
-    canAdvance,
-    lastTurnOfRound,
-    totals,
-    startGame,
-    chooseCategory,
-    nextPlayer,
-    totalOf,
-    reset,
-  }
+  return game
 }

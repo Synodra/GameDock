@@ -18,7 +18,6 @@ adding a future game is a drop-in folder + one registry entry.
 | Yahtzee repo | Copy source in; delete `yahtzee/.git` (no backup, user confirmed) | Simplest; standalone repo's history is intentionally dropped |
 | Visual design | Re-skin Yahtzee with `.agent/specs/architecture/DESIGN.md` tokens | One product feel; tokens already wired as Tailwind v4 `@theme` vars in `src/style.css` |
 | Navigation | `vue-router`, lazy-loaded game chunks | Deep links, back button, code splitting as games are added |
-| TypeScript | Yahtzee stays TS; sudoku stays JS | Vite compiles both; no rewrite of working logic |
 | Routes | Flat: `/` hub, `/sudoku`, `/yahtzee` | Simplest; registry-driven |
 | Shared nav | Game-agnostic `GameDockNav` (black global bar per DESIGN.md); games own their in-page CTAs | No per-game nav-action plumbing |
 
